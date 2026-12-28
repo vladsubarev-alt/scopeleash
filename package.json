@@ -16,7 +16,7 @@
   "main": "./index.js",
   "engines": {
     "node": ">=22",
-    "dsh": "^0.3.0-rc.4"
+    "dsh": "^0.3.0-rc.4 || ^0.4.0-rc.1"
   },
   "bin": {
     "scopeleash": "bin/scopeleash.js"
