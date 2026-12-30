@@ -379,7 +379,10 @@ export function widenPermit(options) {
   if (!reason) {
     throw usageError('Widening a permit requires --reason "<why this is needed>".', 'The reason is recorded in the ledger review trail.');
   }
-  const newAllow = normalizePatterns(options.allow ?? [], root, '--allow');
+  const requestedAllow = options.allow ?? [];
+  const requestedBudgets = Object.entries(options.budgets ?? {}).filter(([, value]) => value !== undefined);
+  const supplied = (Array.isArray(requestedAllow) && requestedAllow.length > 0) || requestedBudgets.length > 0;
+  const newAllow = normalizePatterns(requestedAllow, root, '--allow');
   const addedAllow = newAllow.filter((pattern) => !lease.allow.includes(pattern));
   const raised = {};
   for (const [key, value] of Object.entries(options.budgets ?? {})) {
@@ -394,6 +397,12 @@ export function widenPermit(options) {
     if (next > lease.budget[key]) raised[key] = { from: lease.budget[key], to: next };
   }
   if (addedAllow.length === 0 && Object.keys(raised).length === 0) {
+    if (!supplied) {
+      throw usageError(
+        'Nothing to widen: provide at least one --allow rule or --max-... budget to raise.',
+        'Example: scopeleash widen --reason "<why>" --allow <path-or-glob>',
+      );
+    }
     throw usageError('Nothing to widen: all given --allow rules and budgets already match the permit.');
   }
   const amendment = {

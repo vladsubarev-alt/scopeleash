@@ -10,7 +10,7 @@
  */
 import { checkPermit, permitStatus } from './src/lease.js';
 import { ScopeLeashError } from './src/errors.js';
-import { formatReport, formatStatus } from './src/report.js';
+import { formatReport, formatStatus, safeText } from './src/report.js';
 
 export const name = 'scopeleash';
 export const inject = ['tools', 'workingDirectory'];
@@ -19,8 +19,8 @@ const ACTIONS = ['status', 'check'];
 
 function renderError(action, error) {
   if (!(error instanceof ScopeLeashError)) throw error;
-  const lines = [`ScopeLeash ${action}: NO VERDICT`, '', error.message];
-  if (error.hint) lines.push(`Hint: ${error.hint}`);
+  const lines = [`ScopeLeash ${action}: NO VERDICT`, '', safeText(error.message)];
+  if (error.hint) lines.push(`Hint: ${safeText(error.hint)}`);
   if (error.code === 'NO_ACTIVE_PERMIT') {
     lines.push(
       '',
@@ -64,7 +64,7 @@ export function createScopeLeashTool(resolveCwd) {
     async execute(args, exec) {
       const action = args?.action;
       if (!ACTIONS.includes(action)) {
-        return `ScopeLeash: unknown action "${String(action)}". Use "status" or "check".`;
+        return `ScopeLeash: unknown action "${safeText(String(action))}". Use "status" or "check".`;
       }
       try {
         const cwd = await resolveCwd(exec);

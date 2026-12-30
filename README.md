@@ -7,7 +7,7 @@
 <p align="center"><strong>Prompts ask an agent to stay in scope.<br>ScopeLeash makes the diff show whether it did.</strong></p>
 
 <p align="center">
-  <img alt="status: v0.1.2 preview" src="https://img.shields.io/badge/status-v0.1.2_preview-D7FF4F?style=flat-square&labelColor=151A13">
+  <img alt="status: v0.1.3 preview" src="https://img.shields.io/badge/status-v0.1.3_preview-D7FF4F?style=flat-square&labelColor=151A13">
   <img alt="Node.js 22+" src="https://img.shields.io/badge/node-%E2%89%A522-5FA04E?style=flat-square&labelColor=151A13">
   <img alt="zero runtime dependencies" src="https://img.shields.io/badge/runtime_deps-0-D7FF4F?style=flat-square&labelColor=151A13">
   <img alt="MIT license" src="https://img.shields.io/badge/license-MIT-blue?style=flat-square&labelColor=151A13">
@@ -59,6 +59,18 @@ scopeleash start "Fix discount rounding" \
 
 scopeleash check
 ```
+
+Human receipts show `Budget usage` against the permit limits, so you can see
+how much headroom is left. A FAIL suggests a next step that matches the
+failure: leaks and budget breaches get a `widen` command with the actual paths
+and values, while forbidden paths and unverified manifests point to reverting
+or abandoning because widening cannot resolve them. JSON output and exit codes
+keep their existing shape. Suggested paths are single-quoted for a POSIX shell.
+If a path contains glob metacharacters, a backslash, a Unicode control or
+format character, or edge whitespace, the receipt asks you to revert or choose
+a deliberate glob yourself, because this glob dialect has no literal escape
+syntax. Human receipts escape unsafe characters instead of sending them to the
+terminal; JSON output uses equivalent escapes and parses to the same values.
 
 Suppose the agent also created `src/currency.js` "because the formatter was
 needed". The check refuses it:
@@ -141,7 +153,10 @@ folder (or install it with `plugin_manager` `install_bundle`). Then open a permi
 API key is used. The bundle ships English, Russian and Chinese descriptions
 and an original icon. See [the plugin detail page](detail/DETAIL.md) for the
 walkthrough and [the security model](docs/SECURITY-MODEL.md) for exact side
-effects.
+effects. `engines.dsh` declares support for DeepSeek Harness
+`^0.3.0-rc.4 || ^0.4.0-rc.1`; the 0.4.0-rc.1 host was checked for package
+metadata, tool registration and schema, working-directory lookup, and
+`status`/`check` execution.
 
 ## Why this design
 

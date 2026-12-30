@@ -76,6 +76,8 @@ scopeleash widen --allow src/currency.js \
 DeepSeek Harness 中，可通过 **Plugins → Add plugin** 选择本地仓库目录安装
 （或通过 `plugin_manager` 的 `install_bundle` 安装）。包在 `package.json`
 中声明了宿主 bundle 补丁，包含图标以及 `locale/` 中的英语、俄语和中文说明。
+其 `engines.dsh` 范围为 `^0.3.0-rc.4 || ^0.4.0-rc.1`；已在宿主 0.4.0-rc.1
+上检查插件元数据、工具注册与 schema、工作目录解析，以及只读的 `status`/`check` 调用。
 
 CLI 需要 Node.js 22+ 和 Git 2.40+，没有第三方运行时依赖。从 npm 安装：
 

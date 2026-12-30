@@ -81,6 +81,9 @@ DeepSeek Harness, install a local checkout by opening **Plugins → Add plugin**
 and choosing its folder (or install it with `plugin_manager` `install_bundle`).
 The package declares its host bundle patch in `package.json`, its icon, and
 English, Russian and Chinese descriptions in `locale/`.
+Its `engines.dsh` range is `^0.3.0-rc.4 || ^0.4.0-rc.1`; host
+0.4.0-rc.1 was checked for plugin metadata, tool registration and schema,
+working-directory lookup, and read-only `status`/`check` calls.
 
 The CLI needs Node.js 22+ and Git 2.40+. There are no third-party runtime
 dependencies. Install it from npm:

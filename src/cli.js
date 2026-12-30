@@ -15,6 +15,8 @@ import {
   formatStart,
   formatStatus,
   formatWiden,
+  safeJson,
+  safeText,
   statusSummary,
 } from './report.js';
 
@@ -98,8 +100,13 @@ function parseFlags(argv, spec = {}) {
   const booleans = new Set(['json', 'color', 'help', ...(spec.booleans ?? [])]);
   const singles = new Set(spec.singles ?? []);
   const multis = new Set(spec.multis ?? []);
+  const budgetNames = new Set();
   if (spec.budgets) {
-    for (const key of BUDGET_KEYS) singles.add(flagForBudget(key).slice(2));
+    for (const key of BUDGET_KEYS) {
+      const budgetName = flagForBudget(key).slice(2);
+      singles.add(budgetName);
+      budgetNames.add(budgetName);
+    }
   }
   const options = { _: [] };
   for (let i = 0; i < argv.length; i += 1) {
@@ -130,8 +137,17 @@ function parseFlags(argv, spec = {}) {
     if (singles.has(name) || multis.has(name)) {
       let value = inline;
       if (value === undefined) {
+        // A following option is a missing value, not an allow path, note or
+        // reason. Values that genuinely start with dashes can use --flag=value.
+        // A negative budget is kept for validation so it still reports the
+        // specific "non-negative integer" error instead of "needs a value".
+        const next = argv[i + 1];
+        const negativeBudget = next !== undefined && budgetNames.has(name) && /^-\d/.test(next);
+        if (next === undefined || (next.startsWith('-') && !negativeBudget)) {
+          throw usageError(`--${name} needs a value.`, `Use --${name}=<value> when the value starts with a dash.`);
+        }
         i += 1;
-        value = argv[i];
+        value = next;
       }
       if (value === undefined || (value === '' && !multis.has(name))) {
         throw usageError(`--${name} needs a value.`);
@@ -178,7 +194,7 @@ function useColor(options) {
 }
 
 function printJson(value) {
-  process.stdout.write(`${JSON.stringify(value, null, 2)}\n`);
+  process.stdout.write(`${safeJson(value)}\n`);
 }
 
 /**
@@ -271,7 +287,7 @@ export function runCli(argv) {
         if (options.json) printJson(result);
         else if (result.recovered) {
           process.stdout.write(
-            `The active permit could not be verified: ${result.error}\n` +
+            `The active permit could not be verified: ${safeText(result.error)}\n` +
               'Permit closed as ABANDONED (unverified) — the recovery is recorded in .scopeleash/ledger.jsonl.\n' +
               'Start a fresh permit with: scopeleash start "<intent>" --allow <path-or-glob>\n',
           );
@@ -306,12 +322,12 @@ export function runCli(argv) {
     }
   } catch (error) {
     if (error instanceof ScopeLeashError) {
-      process.stderr.write(`scopeleash: ${error.message}\n`);
-      if (error.hint) process.stderr.write(`  ${error.hint}\n`);
+      process.stderr.write(`scopeleash: ${safeText(error.message)}\n`);
+      if (error.hint) process.stderr.write(`  ${safeText(error.hint)}\n`);
       return error.exitCode;
     }
-    process.stderr.write(`scopeleash: unexpected error: ${error?.message ?? String(error)}\n`);
-    if (process.env.SCOPELEASH_DEBUG && error?.stack) process.stderr.write(`${error.stack}\n`);
+    process.stderr.write(`scopeleash: unexpected error: ${safeText(error?.message ?? String(error))}\n`);
+    if (process.env.SCOPELEASH_DEBUG && error?.stack) process.stderr.write(`${safeText(error.stack)}\n`);
     return 2;
   }
 }

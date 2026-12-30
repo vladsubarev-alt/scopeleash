@@ -7,7 +7,7 @@
 <p align="center"><strong>Промпт просит агента не выходить за рамки.<br>ScopeLeash показывает по диффу, послушался ли он.</strong></p>
 
 <p align="center">
-  <img alt="статус: v0.1.2 preview" src="https://img.shields.io/badge/status-v0.1.2_preview-D7FF4F?style=flat-square&labelColor=151A13">
+  <img alt="статус: v0.1.3 preview" src="https://img.shields.io/badge/status-v0.1.3_preview-D7FF4F?style=flat-square&labelColor=151A13">
   <img alt="Node.js 22+" src="https://img.shields.io/badge/node-%E2%89%A522-5FA04E?style=flat-square&labelColor=151A13">
   <img alt="ноль runtime-зависимостей" src="https://img.shields.io/badge/runtime_deps-0-D7FF4F?style=flat-square&labelColor=151A13">
   <img alt="лицензия MIT" src="https://img.shields.io/badge/license-MIT-blue?style=flat-square&labelColor=151A13">
@@ -58,6 +58,19 @@ scopeleash start "Fix discount rounding" \
 
 scopeleash check
 ```
+
+Человекочитаемые квитанции показывают `Budget usage` относительно лимитов
+разрешения, так что видно оставшийся запас. Для FAIL подсказка соответствует
+причине: при утечках и превышении бюджета печатается команда `widen` с
+фактическими путями и значениями, а запрещённые пути и непроверяемые манифесты
+ведут к откату или отказу от разрешения — расширять там нечего. JSON-вывод и
+коды выхода сохраняют прежнюю форму. Пути в подсказанных командах заключены в
+одинарные кавычки для POSIX shell. Если путь содержит метасимволы glob,
+обратный слэш, управляющий или форматный символ Unicode либо пробелы по краям,
+квитанция просит откатить его либо выбрать glob осознанно: в этом диалекте нет
+синтаксиса буквального экранирования. В человекочитаемых квитанциях такие
+символы экранируются; JSON-вывод остаётся валидным и разбирается в те же
+значения.
 
 Допустим, агент заодно создал `src/currency.js`, «потому что понадобился
 форматтер». Проверка его не пропускает:
@@ -142,7 +155,10 @@ scopeleash close    # сохраняет финальную квитанцию
 API-ключ не используются. В бандле есть английское, русское и китайское
 описания и оригинальная иконка. Пошаговый разбор — в
 [описании плагина](detail/DETAIL.ru.md), точные побочные эффекты — в
-[модели безопасности](docs/SECURITY-MODEL.md).
+[модели безопасности](docs/SECURITY-MODEL.md). В `engines.dsh` заявлена
+поддержка DeepSeek Harness `^0.3.0-rc.4 || ^0.4.0-rc.1`; хост 0.4.0-rc.1
+проверен на метаданные пакета, регистрацию инструмента и схему, определение
+рабочей директории и выполнение `status`/`check`.
 
 ## Почему именно так
 

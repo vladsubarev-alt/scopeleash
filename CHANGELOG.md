@@ -4,6 +4,55 @@ All notable changes to ScopeLeash are documented here. The format follows
 [Keep a Changelog](https://keepachangelog.com/en/1.1.0/) and releases follow
 [Semantic Versioning](https://semver.org/).
 
+## [0.1.3] — 2026-12-30
+
+### Fixed
+
+- DeepSeek Harness compatibility metadata now covers the 0.4 release
+  candidates: `engines.dsh` is `^0.3.0-rc.4 || ^0.4.0-rc.1`. The published
+  0.1.2 tarball still carried the older `^0.3.0-rc.4` range. The host-only
+  bundle was checked against the running DSH 0.4.0-rc.1: plugin metadata and
+  detail pages, the Cordis bundle patch, tool registration and schema,
+  `workingDirectory.ensure(agent, signal)`, and the read-only `status`/`check`
+  actions. No compatibility break was found in 0.1.2; this release makes the
+  supported range available to installers.
+- The CLI option parser no longer takes a following option-shaped token as a
+  value (including single-dash tokens).
+  Commands such as `start "..." --allow --max-added 30` or
+  `close --abandon --note --json` now fail with `needs a value` instead of
+  recording the flag text as a scope rule or note. A value that really starts
+  with a dash can still be passed as `--flag=value`.
+- `widen --reason "..."` without any expansion flags now says that at least
+  one `--allow` or `--max-...` value is required, instead of claiming that
+  already-given rules match the permit.
+
+### Changed
+
+- Human `check` and `close` receipts show `Budget usage` as used/limit for
+  files, added and deleted lines, new files, and new dependencies. The JSON
+  schema is unchanged.
+- FAIL guidance now matches the violation. Scope leaks and budget breaches
+  produce a concrete `scopeleash widen` command with the leaked paths and the
+  breached limits set to the actual values. Forbidden paths and unverified
+  manifests no longer print a widen command that cannot make them pass; they
+  point to reverting/fixing the change or recording an abandonment. The DSH
+  `check` action uses the same formatter.
+- Suggested widen commands are POSIX-shell-quoted, so filenames containing
+  `$()`, backticks, quotes or spaces can be copied safely. Paths that the glob
+  dialect cannot name literally (glob metacharacters, backslashes, control or
+  edge whitespace) do not get an automatic command that could fail, broaden
+  the rule silently, or match a different path; the receipt asks for a
+  deliberate glob or a revert instead.
+- Human receipts and DSH tool text escape C0/C1 controls, DEL, Unicode format
+  characters (bidi overrides, zero-width characters) and line/paragraph
+  separators in paths and other dynamic text. JSON output remains valid and
+  parse-equivalent while also escaping those raw terminal controls.
+- A PASS with no changes since the baseline now says that there is nothing to
+  verify yet instead of implying that work was checked. Exit codes and verdict
+  semantics are unchanged.
+- `widen` ends with a reminder to run `check` for a verdict or `close` when
+  done.
+
 ## [0.1.2] — 2026-12-19
 
 ### Fixed
